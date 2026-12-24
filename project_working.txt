@@ -1,0 +1,98 @@
+A system design simulator where a user can create HLD(canvas design and connections) and LLD(code) for some system design question and get a correctness check[real test case check] and a constraints check[ correctness + generated test cases check (p50,p99 latency, cost etc) ]
+
+
+
+
+MVP
+
+user flow:
+user enters the site, no login or signup 
+they see a tutorial button/ popup to see a tutorial
+
+they click tutorial:
+it opens up the url shortener question, which is the most seen system design question that everyone starts with, its easy to understand
+now, on the left, like leetcode, there is a question description where it says what we require => 
+    
+    URL SHORTENER:
+        You are required to create a url shortening system where:
+            - users can create and get short urls by submitting some long urls
+            - use those short urls to access the sites that the long url redirects to.
+        
+        There are 2 requests types:
+            - SetShort => here we are sending a request to convert a long url into a short url   
+                        Data:
+                            The request contains 1 str of any length (defined in constraints, along with kb/mb size) that which is a long url 
+                        Returns:
+                            A shorter url (less size than the long one)
+            - GetShort => here we are sending a request to be redirected to the specific shorturls actual long url site upon clicking the shorturl
+                        Data:
+                            The request contains 1 str of a length (same def but for short) that which is a short url of str type
+                        Returns:
+                            A long url (the short url's respective long url) The long url that was converted into a short url
+        
+
+        And then here we define test cases
+        TEST CASES:
+            1. SetShort:
+                request body : {
+                            "longurl":"abcdwef"    
+                        }   
+                output body : {
+                            "shorturl": ....
+                        }
+                
+                Theres no specific shorturl as the longurl can be hashed many different ways, instead we will be checking outside the answers class if all our requirements pass correctly
+                hash methods:
+                    sha256
+                    mdh
+                    etc
+                So a user could use any of these and be able to get correct values, so we cannot check exact values
+                we will check the answers properties, so
+                -if a user has an error happend =>return error to the user directly and end sim
+                -if a user returns different length answer than specified , the "shorturl" is actually a list of strs [..., ...] meaning the user gathered 2 short urls for 1 long url , means an error and we return that along with the input req and output , ofcourse we cannot show a user the entire trace of prev elems as it still 
+                 UNLESS WE KEEP IT AS 1 TEST RUN AND IT RUNS MANY REQUESTS LIKE 20K REQ WHERE 16K ARE READS AND 4K WRITES AND THEN WE CAN HAVE A TRACE OF INPUTS AND OUTPUTS PER THING THAT A USER GIVES BACK AND BASED ON THAT WE CAN TELL THEM THAT WE JUST GOT 2 OUTPUTS, 1 OF THESE HAS ALREADY BEEN SEEN BEFORE (BECAUSE WE USED A DICT TO COLLECT OUR INPUT:OUTPUT  OR OUTPUT:INPUT)
+                -if a user returns a single str in shorturl but it is longer than the input longurl (return error that this happened)
+                -if a user returns a single str where we dont seem to see anything wrong with it, but then later on in another test case:
+                    - where input is different but output string is the same seen string : this means there has been a collision (bad hash method one) where 2 diff str inputs gave 1 kind of output, so we return error that we have already seen this string before for another input (which means we check in our dict of output:input) and we see that this output already exists, so for that old output, we get its input and compare with current input, if they are different then that means theres a bad hash
+                    - where input is same but output string is different : this means that the users hash is inconsistent for an input so we check for this also 
+
+                So basically this is how i will check for properties and tests for this question 
+
+                All these checks are handwritten because we will have different properties per question per request response , it is kinda feasible , but will take a while for each question to be ready as its very curated and handcrafted
+
+
+                So our entire thing is quite handcrafted and we have to look into each every thing. but thats all for the question description mostly, other than the generated tests , with the outer checker layer and final scoring layer
+                So:
+                    -handwritten generator function per challenge, where we create x test cases per request, or make 1 test case where we have x,y,z request types sent in at some order or no order anything
+                    -with these test cases and property based checking, we will be able to test a user, ofcourse we will tell them exactly how we are testing them, but it should be fine
+                    -let the user build a bad design, but ensure that if it is bad, an error, issue or some problem arises and we can show them that:
+                        Errors like:
+                            output property mismatch
+                            actual code error (tle, memory limit, valueerror, logic error and even in configuring dbs where we can have silent fallbacks, duplicate data returns etc)
+                            and some more stuff ill probs get to know when i start making this entire thing.
+
+    Now that the user has read the challenge description, there is a canvas on the right which is empty except for a client node where the user can see the different reuest types that are coming out of it (setShort, getShort)
+    and another tab is somewhere, the user can drag and drop components, they have their own icons and stuff, and idk UI 
+
+    So the user drags on a server and now a new tab pops up containing 2 things:
+        - server component settings => here the user can see all incoming and outgoing wires and their request types , and see component metrics such as the components settings (tier setting[large,medium,small] and some other stuff, in case of db its a lot and other components also have a lot we see later)
+        - ide for server component => the ide exists only for the server component right now, because idk what else to give for DB, CACHE, LOAD BALANCER, MSG QUEUES etc
+    
+    and here the user can manipulate the components settings and write python code in the ide
+    ide:
+
+        class Solution:
+            
+
+            def request1(self,req):
+                # where  req contains the requests data that is coming in via the wire and IMPORTANT THING: HOW DO I MOVE OUTPUTS OF X FUNCTION TO A WIRE CONNECTING THIS APP SERVER, LETS SAY I HAVE A DB OR EVEN ANOTHER APP SERVER CONNECTED TO THIS APP SERVER, HOW DO I SHOW THE USER HOW ITS CONNECTED AND ALSO WHAT DO I DO WITH THE FUNCTIONS THAT THE USER COMPLETES ??? I SET WIRES GOING OUT OF CURRENT APP SERVER WITH THE FUNCTIONS OUTPUTS ?? WHAT ABOUT A FUNCTION THAT USES A DB IN THE MIDDLE OF ITS CODE ?? WHAT ABOUT IF I WANT SOME VALUE TO RETURN NOT JUST EXIT , HOW WOULD THE WIRES AND CONNECTS LOOK??
+
+                            
+             
+
+
+
+
+
+hld creation:
+User drags and drops the components, connects them via unidir wires which contain which request is going through them, 

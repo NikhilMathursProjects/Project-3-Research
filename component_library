@@ -1,0 +1,51 @@
+"""Component Library, import components from here"""
+
+
+from typing import (
+    List,
+    Dict,
+    Any,
+    Optional,
+    Literal
+)
+
+
+class PostGreSQL:
+    def __init__(self,env,settings:Dict[str,Any]):
+        self.env = env
+        self.store = {}
+        self.cfg = settings
+        self.replicas = settings.get("replicas",[1])
+
+
+    def perform_op(self,op:Literal["read","write"],key:str, write_data: Optional[str] = None):
+        if op == 'read':
+            yield self.env.timeout(2)
+            item = self.store.get(key)
+            return item
+        elif op == "write":
+            yield self.env.timeout(5) #timeout 5 seconds
+            self.store[key] = write_data
+            return write_data
+
+    def get_replica_list(self):
+        return self.replicas
+
+
+class AppServer:
+    def __init__(self,env,settings:Dict[str,Any]):
+        self.env = env
+         
+
+
+#this has to be dynamically built based on which apis are entering it, and what components are entering it (anyways its bi-directional, so just have to see whatever is connected to it)
+class Solution(AppServer):
+    def __init__(self,env,settings:Dict[str,Any]):  #whatever is required in the question
+        AppServer.__init__(env,settings=settings)
+        pass
+
+    def APIASolution():
+        return
+
+    def APIBSolution():
+        return

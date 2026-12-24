@@ -1,0 +1,507 @@
+{
+  "client": {
+    "type": "client",
+    "caps": [
+      "client"
+    ],
+    "service_times": {},
+    "cost": {},
+    "concurrency": 10000000,
+    "availability": 1.0,
+    "properties": [],
+    "overhead": {
+      "p50": 0.01,
+      "p99": 0.05
+    }
+  },
+  "app_server": {
+    "type": "app_server",
+    "caps": [
+      "compute"
+    ],
+    "cost": {
+      "per_request": 0.0001,
+      "per_hour": 0.1,
+      "per_million_req": 0.2
+    },
+    "concurrency": 8,
+    "queue_limit": 150,
+    "availability": 0.98,
+    "properties": [
+      "replicas",
+      "tier"
+    ],
+    "defaults": {
+      "replicas": 1,
+      "tier": "small"
+    },
+    "tiers": {
+      "small": {
+        "concurrency": 8,
+        "cost": {
+          "per_hour": 0.1
+        }
+      },
+      "medium": {
+        "concurrency": 25,
+        "cost": {
+          "per_hour": 0.25
+        }
+      },
+      "large": {
+        "concurrency": 60,
+        "cost": {
+          "per_hour": 0.6
+        }
+      }
+    },
+    "overhead": {
+      "p50": 0.25,
+      "p99": 1.5
+    }
+  },
+  "load_balancer": {
+    "type": "load_balancer",
+    "caps": [
+      "route"
+    ],
+    "service_times": {
+      "forward": {
+        "dist": "lognormal",
+        "p50": 0.3,
+        "p99": 2.0,
+        "per_kb_time": 0.0
+      }
+    },
+    "cost": {
+      "per_hour": 0.05,
+      "per_million_req": 0.05
+    },
+    "concurrency": 50,
+    "queue_limit": 2000,
+    "availability": 0.9999,
+    "properties": [
+      "replicas",
+      "lb_policy"
+    ],
+    "defaults": {
+      "replicas": 1,
+      "lb_policy": "round_robin"
+    },
+    "overhead": {
+      "p50": 0.1,
+      "p99": 0.6
+    }
+  },
+  "postgres": {
+    "type": "postgres",
+    "caps": [
+      "store"
+    ],
+    "persistent": true,
+    "service_times": {
+      "read": {
+        "dist": "lognormal",
+        "p50": 4.0,
+        "p99": 25.0,
+        "per_kb_time": 0.05
+      },
+      "write": {
+        "dist": "lognormal",
+        "p50": 6.0,
+        "p99": 40.0,
+        "per_kb_time": 0.05
+      }
+    },
+    "cost": {
+      "per_hour": 0.15,
+      "per_million_req": 0.25,
+      "per_gb_hour": 0.0002
+    },
+    "concurrency": 10,
+    "queue_limit": 200,
+    "availability": 0.999,
+    "properties": [
+      "replicas",
+      "tier",
+      "indexed"
+    ],
+    "defaults": {
+      "replicas": 1,
+      "tier": "small",
+      "indexed": true
+    },
+    "tiers": {
+      "small": {
+        "concurrency": 10,
+        "cost": {
+          "per_hour": 0.15
+        }
+      },
+      "medium": {
+        "concurrency": 30,
+        "cost": {
+          "per_hour": 0.35
+        }
+      },
+      "large": {
+        "concurrency": 60,
+        "cost": {
+          "per_hour": 0.55
+        },
+        "service_multiplier": 0.85
+      }
+    },
+    "overhead": {
+      "p50": 0.15,
+      "p99": 1.0
+    },
+    "access_method": "btree"
+  },
+  "mongo": {
+    "type": "mongo",
+    "caps": [
+      "store"
+    ],
+    "persistent": true,
+    "service_times": {
+      "read": {
+        "dist": "lognormal",
+        "p50": 3.0,
+        "p99": 22.0,
+        "per_kb_time": 0.05
+      },
+      "write": {
+        "dist": "lognormal",
+        "p50": 5.0,
+        "p99": 35.0,
+        "per_kb_time": 0.05
+      }
+    },
+    "cost": {
+      "per_hour": 0.32,
+      "per_million_req": 0.15,
+      "per_gb_hour": 0.0002
+    },
+    "concurrency": 10,
+    "queue_limit": 200,
+    "availability": 0.999,
+    "properties": [
+      "replicas",
+      "shards",
+      "indexed"
+    ],
+    "defaults": {
+      "replicas": 1,
+      "indexed": true
+    },
+    "overhead": {
+      "p50": 0.15,
+      "p99": 1.0
+    },
+    "access_method": "btree"
+  },
+  "redis": {
+    "type": "redis",
+    "caps": [
+      "store"
+    ],
+    "persistent": false,
+    "service_times": {
+      "read": {
+        "dist": "lognormal",
+        "p50": 0.2,
+        "p99": 1.5,
+        "per_kb_time": 0.005
+      },
+      "write": {
+        "dist": "lognormal",
+        "p50": 0.25,
+        "p99": 2.0,
+        "per_kb_time": 0.005
+      }
+    },
+    "cost": {
+      "per_hour": 0.15,
+      "per_million_req": 0.1,
+      "per_gb_hour": 0.01
+    },
+    "concurrency": 12,
+    "queue_limit": 400,
+    "availability": 0.999,
+    "properties": [
+      "tier",
+      "replicas",
+      "capacity",
+      "ttl",
+      "fill_on_miss",
+      "fill_mode",
+      "write_policy"
+    ],
+    "defaults": {
+      "replicas": 1,
+      "tier": "small",
+      "capacity": 100000,
+      "fill_on_miss": true,
+      "fill_mode": "async",
+      "write_policy": "write_around"
+    },
+    "tiers": {
+      "small": {
+        "concurrency": 12,
+        "capacity": 100000,
+        "cost": {
+          "per_hour": 0.15,
+          "per_gb_hour": 0.01
+        },
+        "fill_on_miss": true,
+        "fill_mode": "async",
+        "write_policy": "write_around"
+      },
+      "medium": {
+        "concurrency": 30,
+        "capacity": 1000000,
+        "cost": {
+          "per_hour": 0.45,
+          "per_gb_hour": 0.009
+        },
+        "fill_on_miss": true,
+        "fill_mode": "async",
+        "write_policy": "write_around"
+      },
+      "large": {
+        "concurrency": 80,
+        "capacity": 10000000,
+        "cost": {
+          "per_hour": 1.2,
+          "per_gb_hour": 0.008
+        },
+        "fill_on_miss": true,
+        "fill_mode": "async",
+        "write_policy": "write_around"
+      }
+    },
+    "overhead": {
+      "p50": 0.05,
+      "p99": 0.3
+    },
+    "access_method": "hash"
+  },
+  "memcached": {
+    "type": "memcached",
+    "caps": [
+      "store"
+    ],
+    "persistent": false,
+    "service_times": {
+      "read": {
+        "dist": "lognormal",
+        "p50": 0.15,
+        "p99": 1.2,
+        "per_kb_time": 0.005
+      },
+      "write": {
+        "dist": "lognormal",
+        "p50": 0.2,
+        "p99": 1.5,
+        "per_kb_time": 0.005
+      }
+    },
+    "cost": {
+      "per_hour": 0.12,
+      "per_million_req": 0.08,
+      "per_gb_hour": 0.009
+    },
+    "concurrency": 12,
+    "queue_limit": 400,
+    "availability": 0.998,
+    "properties": [
+      "replicas",
+      "capacity",
+      "ttl",
+      "fill_on_miss",
+      "fill_mode",
+      "write_policy"
+    ],
+    "defaults": {
+      "replicas": 1,
+      "capacity": 100000,
+      "fill_on_miss": true,
+      "fill_mode": "async",
+      "write_policy": "write_around"
+    },
+    "overhead": {
+      "p50": 0.05,
+      "p99": 0.3
+    },
+    "access_method": "hash"
+  },
+  "cdn_cache": {
+    "type": "cdn_cache",
+    "caps": [
+      "route",
+      "store"
+    ],
+    "persistent": false,
+    "service_times": {
+      "forward": {
+        "dist": "lognormal",
+        "p50": 0.5,
+        "p99": 3.0,
+        "per_kb_time": 0.002
+      },
+      "read": {
+        "dist": "lognormal",
+        "p50": 0.5,
+        "p99": 4.0,
+        "per_kb_time": 0.002
+      },
+      "write": {
+        "dist": "lognormal",
+        "p50": 0.6,
+        "p99": 5.0,
+        "per_kb_time": 0.002
+      }
+    },
+    "cost": {
+      "per_hour": 0.02,
+      "per_million_req": 0.6,
+      "per_gb_hour": 0.008
+    },
+    "concurrency": 100,
+    "queue_limit": 2000,
+    "availability": 0.9999,
+    "properties": [
+      "capacity",
+      "ttl",
+      "fill_on_miss",
+      "fill_mode",
+      "write_policy"
+    ],
+    "defaults": {
+      "capacity": 500000,
+      "fill_on_miss": true,
+      "fill_mode": "async",
+      "write_policy": "write_around"
+    },
+    "overhead": {
+      "p50": 0.1,
+      "p99": 0.6
+    },
+    "access_method": "hash"
+  },
+  "kafka": {
+    "type": "kafka",
+    "caps": [
+      "buffer"
+    ],
+    "service_times": {
+      "write": {
+        "dist": "lognormal",
+        "p50": 1.0,
+        "p99": 6.0,
+        "per_kb_time": 0.01
+      },
+      "read": {
+        "dist": "lognormal",
+        "p50": 1.0,
+        "p99": 6.0,
+        "per_kb_time": 0.01
+      }
+    },
+    "cost": {
+      "per_hour": 0.35,
+      "per_million_req": 0.0
+    },
+    "concurrency": 100,
+    "queue_limit": 20000,
+    "availability": 0.999,
+    "properties": [
+      "replicas",
+      "batch_size",
+      "batch_window_ms"
+    ],
+    "defaults": {
+      "replicas": 1,
+      "batch_size": 500,
+      "batch_window_ms": 50
+    },
+    "overhead": {
+      "p50": 0.15,
+      "p99": 1.0
+    },
+    "access_method": "log"
+  },
+  "s3": {
+    "type": "s3",
+    "caps": [
+      "store"
+    ],
+    "persistent": true,
+    "service_times": {
+      "read": {
+        "dist": "lognormal",
+        "p50": 15.0,
+        "p99": 90.0,
+        "per_kb_time": 0.02
+      },
+      "write": {
+        "dist": "lognormal",
+        "p50": 20.0,
+        "p99": 120.0,
+        "per_kb_time": 0.02
+      }
+    },
+    "cost": {
+      "per_hour": 0.0,
+      "per_million_req": 0.4,
+      "per_gb_hour": 3e-05
+    },
+    "concurrency": 150,
+    "queue_limit": 1000,
+    "availability": 0.99999,
+    "properties": [
+      "replicas"
+    ],
+    "defaults": {
+      "replicas": 1
+    },
+    "overhead": {
+      "p50": 0.5,
+      "p99": 3.0
+    },
+    "access_method": "hash"
+  },
+  "push_service": {
+    "type": "push_service",
+    "caps": [
+      "client"
+    ],
+    "access_method": "log",
+    "service_times": {
+      "deliver": {
+        "dist": "lognormal",
+        "p50": 0.45,
+        "p99": 4.0,
+        "per_kb_time": 0.004
+      }
+    },
+    "cost": {
+      "per_hour": 0.12,
+      "per_million_req": 0.5
+    },
+    "concurrency": 240,
+    "queue_limit": 8000,
+    "availability": 0.999,
+    "properties": [
+      "replicas"
+    ],
+    "defaults": {
+      "replicas": 1
+    },
+    "overhead": {
+      "p50": 0.04,
+      "p99": 0.25
+    }
+  }
+}

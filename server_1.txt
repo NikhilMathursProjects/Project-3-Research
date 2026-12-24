@@ -1,0 +1,8 @@
+
+class Solution:
+    def __init__(self):
+        pass
+
+    #dynamic variable allocation not need for now 
+    def Sol_APIA(self, a: int,b: int):     # only 1 api , APIA for now . just does sum , need to generate lots of data for this and then run the thing
+        return a + b
